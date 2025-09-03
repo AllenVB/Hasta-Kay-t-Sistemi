@@ -21,6 +21,9 @@ def hastaEkle(tc, isim, yas, cinsiyet, hastalik):
 def hastaSil(tc):
     if tc in hastalar:
         del hastalar[tc]
+        # Hasta silinince varsa randevusu da silinsin
+        if tc in randevular:
+            del randevular[tc]
         print("Hasta kaydı silindi.")
     else:
         print("Bu TC numarası ile hasta bulunamadı.")
@@ -68,6 +71,17 @@ def hastaListele():
                   f"Hastalık: {bilgi['hastalik']}")
     print("-"*30)
 
+# Yaşa göre filtreleme
+def hastaYasaGoreFiltre(min_yas, max_yas):
+    bulundu = False
+    for tc, bilgi in hastalar.items():
+        if min_yas <= bilgi["yas"] <= max_yas:
+            print(f"{tc} -> {bilgi['isim']}, {bilgi['yas']} yaşında")
+            bulundu = True
+    if not bulundu:
+        print("Bu yaş aralığında hasta bulunamadı.")
+    print("-"*30)
+
 # Randevu oluştur
 def randevuOlustur(tc):
     if tc not in hastalar:
@@ -100,6 +114,36 @@ def randevuGoster(tc):
         print("Bu hasta için randevu bulunamadı.")
     print("-"*30)
 
+# Randevu silme
+def randevuSil(tc):
+    if tc in randevular:
+        del randevular[tc]
+        print("Randevu başarıyla silindi.")
+    else:
+        print("Bu hasta için kayıtlı randevu yok.")
+    print("-"*30)
+
+# Randevu güncelleme
+def randevuGuncelle(tc):
+    if tc not in randevular:
+        print("Bu hasta için kayıtlı randevu yok.")
+        print("-"*30)
+        return
+    
+    print("Mevcut doktorlar: \n1 - Dahiliye\n2 - Kardiyoloji\n3 - Ortopedi\n4 - Göz")
+    doktorSecim = input("Yeni doktor seçiniz (1-4): ")
+    doktorlar = {"1": "Dahiliye", "2": "Kardiyoloji", "3": "Ortopedi", "4": "Göz"}
+    
+    if doktorSecim in doktorlar:
+        randevular[tc]["doktor"] = doktorlar[doktorSecim]
+    
+    yeni_saat = input("Yeni saat (örn: 15:00): ")
+    if yeni_saat:
+        randevular[tc]["saat"] = yeni_saat
+    
+    print("Randevu güncellendi.")
+    print("-"*30)
+
 
 # Ana Menü
 while True:
@@ -111,7 +155,10 @@ while True:
     print("5 - Tüm Hastaları Listele")
     print("6 - Randevu Oluştur")
     print("7 - Randevu Görüntüle")
-    print("8 - Çıkış")
+    print("8 - Randevu Sil")
+    print("9 - Randevu Güncelle")
+    print("10 - Yaşa Göre Hasta Filtrele")
+    print("11 - Çıkış")
 
     secim = input("Seçiminizi yapınız: ")
 
@@ -147,6 +194,19 @@ while True:
         randevuGoster(tc)
 
     elif secim == "8":
+        tc = input("Randevusu silinecek hastanın TC No: ")
+        randevuSil(tc)
+
+    elif secim == "9":
+        tc = input("Randevusu güncellenecek hastanın TC No: ")
+        randevuGuncelle(tc)
+
+    elif secim == "10":
+        min_yas = int(input("Minimum yaş: "))
+        max_yas = int(input("Maksimum yaş: "))
+        hastaYasaGoreFiltre(min_yas, max_yas)
+
+    elif secim == "11":
         print("Sistemden çıkılıyor...")
         time.sleep(2)
         print("-"*30)
